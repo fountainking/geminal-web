@@ -1,0 +1,282 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Header */
+#header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+  z-index: 1000;
+  border-bottom: 1px solid rgba(255, 191, 0, 0.2);
+}
+
+.star-icon {
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.star-icon:active {
+  transform: scale(0.9);
+}
+
+.star-icon svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.key-buttons {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  justify-content: center;
+}
+
+.key-btn {
+  background: rgba(255, 191, 0, 0.2);
+  border: 1px solid rgba(255, 191, 0, 0.5);
+  color: #FFBF00;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: monospace;
+  min-width: 28px;
+}
+
+.key-btn:active {
+  transform: scale(0.95);
+  background: rgba(255, 191, 0, 0.4);
+}
+
+.menu-button {
+  background: none;
+  border: none;
+  color: #FFBF00;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 5px 10px;
+  transition: transform 0.2s;
+}
+
+.menu-button:active {
+  transform: scale(0.9);
+}
+
+/* Terminal */
+#terminal-container {
+  position: fixed;
+  top: 50px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px;
+  overflow: auto;
+  z-index: 10;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.xterm {
+  height: 100%;
+  padding: 10px;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.xterm-viewport {
+  background-color: transparent !important;
+}
+
+/* Terminal text glow effect */
+.xterm-rows span {
+  text-shadow:
+    0 0 3px currentColor,
+    0 0 8px currentColor;
+}
+
+/* Connection modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: #1a1a1a;
+  border: 2px solid #FFBF00;
+  border-radius: 10px;
+  padding: 30px;
+  width: 90%;
+  max-width: 400px;
+}
+
+.modal-content h2 {
+  color: #FFBF00;
+  margin-bottom: 20px;
+  text-align: center;
+  text-shadow:
+    0 0 10px #FFBF00,
+    0 0 20px #FFBF00,
+    0 0 30px #FFBF00,
+    0 0 40px #FFBF00;
+}
+
+#ssh-form input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  background: #2a2a2a;
+  border: 1px solid #444;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 16px;
+}
+
+#ssh-form button {
+  width: 100%;
+  padding: 12px;
+  background: #FFBF00;
+  border: none;
+  border-radius: 5px;
+  color: #000;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow:
+    0 0 10px rgba(255, 191, 0, 0.5),
+    0 0 20px rgba(255, 191, 0, 0.3);
+}
+
+#ssh-form button:active {
+  opacity: 0.8;
+}
+
+.demo-button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 15px;
+  background: transparent;
+  border: 2px solid rgba(255, 191, 0, 0.5);
+  border-radius: 5px;
+  color: #FFBF00;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.demo-button:active {
+  background: rgba(255, 191, 0, 0.1);
+  border-color: #FFBF00;
+}
+
+#connection-status {
+  margin-top: 15px;
+  color: #FFBF00;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Settings menu */
+.menu {
+  position: fixed;
+  top: 50px;
+  right: 0;
+  width: 250px;
+  background: rgba(0, 0, 0, 0.95);
+  border-left: 1px solid #FFBF00;
+  border-bottom: 1px solid #FFBF00;
+  z-index: 1500;
+  padding: 10px 0;
+}
+
+.menu.hidden {
+  display: none;
+}
+
+.menu-item {
+  width: 100%;
+  padding: 15px 20px;
+  background: none;
+  border: none;
+  color: #FFBF00;
+  text-align: left;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.menu-item:active {
+  background: rgba(255, 191, 0, 0.2);
+}
+
+.menu hr {
+  border: none;
+  border-top: 1px solid rgba(255, 191, 0, 0.3);
+  margin: 5px 0;
+}
+
+/* Screensaver container */
+#screensaver-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10000;
+  display: none;
+  overflow: hidden;
+}
+
+/* Color cycling animation */
+@keyframes color-shift {
+  0%, 100% { filter: drop-shadow(0 0 8px #FFBF00); }
+  20% { filter: drop-shadow(0 0 8px #ff69b4); }
+  40% { filter: drop-shadow(0 0 8px #00ffff); }
+  60% { filter: drop-shadow(0 0 8px #00ff00); }
+  80% { filter: drop-shadow(0 0 8px #bb88ff); }
+}
+
+.star-icon.cycling svg {
+  animation: color-shift 3s linear infinite;
+}

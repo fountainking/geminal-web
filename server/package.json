@@ -1,0 +1,18 @@
+{
+  "name": "geminal-web-server",
+  "version": "1.0.0",
+  "description": "WebSocket SSH proxy for Geminal Web",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "ssh2": "^1.15.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
