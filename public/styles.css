@@ -104,6 +104,57 @@ html, body {
   overscroll-behavior: contain;
 }
 
+/* Lesson panel - overlays top portion of terminal */
+#lesson-panel {
+  position: fixed;
+  top: 60px;
+  left: 10px;
+  right: 10px;
+  max-height: 40vh;
+  background: rgba(26, 26, 46, 0.95);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 191, 0, 0.3);
+  border-radius: 12px;
+  padding: 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  z-index: 100;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* Hide lesson panel when it has the hidden class */
+#lesson-panel.hidden {
+  display: none;
+}
+
+#lesson-content {
+  color: #e0e0e0;
+  font-family: 'Courier New', monospace;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+#lesson-content h2 {
+  color: #FFBF00;
+  margin-bottom: 15px;
+  text-shadow: 0 0 10px rgba(255, 191, 0, 0.5);
+  font-size: 18px;
+}
+
+#lesson-content p {
+  margin-bottom: 10px;
+  white-space: pre-wrap;
+}
+
+#lesson-content code {
+  background: rgba(255, 191, 0, 0.15);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: #FFBF00;
+  font-weight: bold;
+}
+
 .xterm {
   height: 100%;
   padding: 10px;

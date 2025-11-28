@@ -14,6 +14,11 @@ let currentColorIndex = 0;
 let ws = null;
 let term = null;
 let fitAddon = null;
+let activityTimeout = null;
+let userInteracting = false;
+let tutorial = null;
+let tutorialMode = false;
+let demoMode = false;
 
 // DOM elements
 const connectModal = document.getElementById('connect-modal');
@@ -50,8 +55,16 @@ function initTerminal() {
 
   fitTerminal();
 
-  // Handle terminal input
+  // Handle terminal input (SSH mode only)
   term.onData((data) => {
+    // Skip if in demo mode - demo has its own handler
+    if (demoMode) return;
+
+    // Stop cycling when user types
+    colorStar.classList.remove('cycling');
+    userInteracting = true;
+    clearTimeout(activityTimeout);
+
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: 'input', data: data }));
     }
@@ -121,6 +134,18 @@ function connectSSH(host, port, username, password) {
 
     if (msg.type === 'data') {
       term.write(msg.data);
+
+      // Start cycling on substantial output (like geminal proper)
+      if (!userInteracting && msg.data.length > 20) {
+        colorStar.classList.add('cycling');
+
+        // Reset the cycling timer - keep cycling until silence
+        clearTimeout(activityTimeout);
+        activityTimeout = setTimeout(() => {
+          colorStar.classList.remove('cycling');
+          userInteracting = false;
+        }, 5000); // Stop cycling after 5s of silence
+      }
     } else if (msg.type === 'status') {
       connectionStatus.textContent = msg.message;
       if (msg.message.includes('Connected')) {
@@ -147,26 +172,49 @@ function connectSSH(host, port, username, password) {
 
 // Demo mode - local terminal without SSH
 function startDemoMode() {
+  demoMode = true;
   connectModal.classList.add('hidden');
 
   term.writeln('\x1b[1;33mWelcome to Geminal Demo Mode!\x1b[0m');
   term.writeln('');
   term.writeln('This is a local terminal emulator for demonstration.');
-  term.writeln('Try typing commands like:');
+  term.writeln('');
+  term.writeln('\x1b[1;36m🎓 New to the terminal? Type \x1b[1;33mtutorial\x1b[1;36m to learn the basics!\x1b[0m');
+  term.writeln('');
+  term.writeln('Other commands:');
   term.writeln('  help - Show available commands');
   term.writeln('  colors - See color palette');
   term.writeln('  clear - Clear the screen');
   term.writeln('');
   term.write('demo> ');
 
+  // Initialize tutorial
+  tutorial = new TerminalTutorial(term);
+
   let currentLine = '';
 
   term.onData((data) => {
     if (data === '\r') { // Enter key
       term.write('\r\n');
-      handleDemoCommand(currentLine.trim());
+
+      // Handle command
+      if (tutorialMode) {
+        const result = tutorial.handleCommand(currentLine.trim());
+        if (result === 'exit') {
+          tutorialMode = false;
+        }
+      } else {
+        handleDemoCommand(currentLine.trim());
+      }
+
       currentLine = '';
-      term.write('demo> ');
+
+      // Show appropriate prompt
+      if (tutorialMode) {
+        term.write(tutorial.getPrompt());
+      } else {
+        term.write('demo> ');
+      }
     } else if (data === '\x7F') { // Backspace
       if (currentLine.length > 0) {
         currentLine = currentLine.slice(0, -1);
@@ -175,7 +223,11 @@ function startDemoMode() {
     } else if (data === '\x03') { // Ctrl+C
       term.write('^C\r\n');
       currentLine = '';
-      term.write('demo> ');
+      if (tutorialMode) {
+        term.write(tutorial.getPrompt());
+      } else {
+        term.write('demo> ');
+      }
     } else if (data === '\t') { // Tab
       term.write('  ');
     } else {
@@ -189,11 +241,17 @@ function handleDemoCommand(cmd) {
   const commands = {
     'help': () => {
       term.writeln('Available commands:');
-      term.writeln('  help    - Show this help message');
-      term.writeln('  colors  - Display color palette');
-      term.writeln('  clear   - Clear the screen');
-      term.writeln('  echo    - Echo text back');
-      term.writeln('  about   - About Geminal');
+      term.writeln('  tutorial - Start interactive terminal tutorial');
+      term.writeln('  help     - Show this help message');
+      term.writeln('  colors   - Display color palette');
+      term.writeln('  clear    - Clear the screen');
+      term.writeln('  echo     - Echo text back');
+      term.writeln('  about    - About Geminal');
+      term.writeln('  cycle    - Test color cycling');
+    },
+    'tutorial': () => {
+      tutorialMode = true;
+      tutorial.start();
     },
     'colors': () => {
       term.writeln('Color Palette:');
@@ -203,7 +261,7 @@ function handleDemoCommand(cmd) {
       term.writeln('\x1b[32m█ Green\x1b[0m');
       term.writeln('\x1b[35m█ Purple\x1b[0m');
       term.writeln('');
-      term.writeln('Tap the star icon to cycle colors!');
+      term.writeln('The star cycles colors automatically when active!');
     },
     'clear': () => {
       term.clear();
@@ -217,6 +275,17 @@ function handleDemoCommand(cmd) {
       term.writeln('  • Color cycling themes');
       term.writeln('  • Beautiful screensavers');
       term.writeln('  • Text bloom effects');
+    },
+    'cycle': () => {
+      // Trigger color cycling by simulating activity
+      if (!userInteracting) {
+        colorStar.classList.add('cycling');
+        clearTimeout(activityTimeout);
+        activityTimeout = setTimeout(() => {
+          colorStar.classList.remove('cycling');
+        }, 10000); // Cycle for 10 seconds in demo
+      }
+      term.writeln('Color cycling activated! Watch the star...');
     }
   };
 
@@ -249,8 +318,13 @@ document.getElementById('demo-mode-btn').addEventListener('click', () => {
   startDemoMode();
 });
 
-// Color cycling on star tap
+// Color cycling on star tap (manual override)
 colorStar.addEventListener('click', () => {
+  // Stop automatic cycling on manual interaction
+  colorStar.classList.remove('cycling');
+  clearTimeout(activityTimeout);
+  userInteracting = true;
+
   currentColorIndex = (currentColorIndex + 1) % COLOR_PALETTE.length;
   const newColor = COLOR_PALETTE[currentColorIndex];
 
@@ -281,8 +355,6 @@ function setTerminalColor(color) {
   style.id = 'cursor-color-style';
   style.textContent = `.xterm-cursor-outline { border-bottom: 2px solid ${color} !important; }`;
   document.head.appendChild(style);
-
-  term.refresh(0, term.rows - 1);
 }
 
 // Menu toggle
@@ -325,48 +397,47 @@ document.getElementById('disconnect-btn').addEventListener('click', () => {
   settingsMenu.classList.add('hidden');
 });
 
+// Helper function to send key input (works in both SSH and demo mode)
+function sendKeyInput(data) {
+  if (!term) return;
+
+  if (demoMode) {
+    // In demo mode, use the terminal's input system
+    term.write(data);
+  } else if (ws && ws.readyState === WebSocket.OPEN) {
+    // In SSH mode, send to server
+    ws.send(JSON.stringify({ type: 'input', data: data }));
+  }
+}
+
 // Special key buttons
 document.getElementById('esc-btn').addEventListener('click', () => {
-  if (term) {
-    term.write('\x1b');
-  }
+  sendKeyInput('\x1b');
 });
 
 document.getElementById('tab-btn').addEventListener('click', () => {
-  if (term) {
-    term.write('\t');
-  }
+  sendKeyInput('\t');
 });
 
 document.getElementById('ctrl-c-btn').addEventListener('click', () => {
-  if (term) {
-    term.write('\x03');
-  }
+  sendKeyInput('\x03');
 });
 
 // Arrow key buttons
 document.getElementById('up-btn').addEventListener('click', () => {
-  if (term) {
-    term.write('\x1b[A');
-  }
+  sendKeyInput('\x1b[A');
 });
 
 document.getElementById('down-btn').addEventListener('click', () => {
-  if (term) {
-    term.write('\x1b[B');
-  }
+  sendKeyInput('\x1b[B');
 });
 
 document.getElementById('left-btn').addEventListener('click', () => {
-  if (term) {
-    term.write('\x1b[D');
-  }
+  sendKeyInput('\x1b[D');
 });
 
 document.getElementById('right-btn').addEventListener('click', () => {
-  if (term) {
-    term.write('\x1b[C');
-  }
+  sendKeyInput('\x1b[C');
 });
 
 // Initialize on load
